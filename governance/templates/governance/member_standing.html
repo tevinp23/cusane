@@ -3,7 +3,12 @@
 <h1>Good standing</h1>
 <p>Tick each member in good standing under the bylaws (GPA, attendance, dues). Only these members can vote.</p>
 <form method="post">{% csrf_token %}
-<table>{% for m in members %}<tr><td><label><input type="checkbox" name="good_standing" value="{{ m.pk }}"{% if m.good_standing %} checked{% endif %}> {{ m.name }}</label></td><td>{{ m.email }}</td></tr>{% endfor %}</table>
-<button type="submit">Save</button>
+<table>{% for m in members %}<tr><td><label><input type="checkbox" name="good_standing" value="{{ m.pk }}"{% if m.good_standing %} checked{% endif %}> {{ m.name }}</label></td><td>{{ m.email }}</td></tr>{% empty %}<tr><td>No members yet. Upload a roster or add one below.</td></tr>{% endfor %}</table>
+<button type="submit" name="save_standing">Save</button>
+</form>
+<h2>Add one member</h2>
+<form method="post">{% csrf_token %}
+{{ add_form.as_p }}
+<button type="submit" name="add_member">Add member</button>
 </form>
 {% endblock %}

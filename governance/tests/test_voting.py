@@ -50,7 +50,7 @@ class RuleTests(TestCase):
     def test_unstated_denominator_saved_blank(self):
         _, org, _ = make_org()
         doc = BylawsDocument.objects.create(organization=org, title="Bylaws", pdf="bylaws/x.pdf")
-        p = ProposedRule("Amend", "Chapter", "two_thirds", "2/3", "not_stated", "", "Art. 8", "quote", True)
+        p = ProposedRule("vote", "Amend", "Chapter", "two_thirds", "2/3", "not_stated", "", "", False, "Art. 8", "quote", True)
         rules = services.save_proposed_rules(doc, [p])
         self.assertEqual(rules[0].denominator, "")
         self.assertEqual((rules[0].threshold_numerator, rules[0].threshold_denominator), (2, 3))

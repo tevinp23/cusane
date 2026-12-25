@@ -1,10 +1,18 @@
 {% extends "governance/base.html" %}
 {% block content %}
-<h1>Confirm vote rule</h1>
+<h1>{% if rule.is_quorum %}Confirm quorum rule{% else %}Confirm vote rule{% endif %}</h1>
 <p>From the bylaws{% if rule.section %}, {{ rule.section }}{% endif %}:</p>
 <blockquote>{{ rule.quoted_text|default:"No quote." }}</blockquote>
 {% if not rule.quote_found_in_bylaws %}<p class="warn">This quote was not found word for word in the PDF text. Check it against the bylaws before confirming.</p>{% endif %}
-<p>Threshold as written: {{ rule.threshold_as_written|default:"not stated" }}. Counted out of, as written: {{ rule.denominator_as_written|default:"not stated" }}.</p>
+<p>Threshold as written: {{ rule.threshold_as_written|default:"not stated" }}.{% if not rule.is_quorum %} Counted out of, as written: {{ rule.denominator_as_written|default:"not stated" }}.{% endif %}</p>
+{% if rule.secret_ballot_required %}<p>The bylaws require a secret ballot for this vote. Cusane ballots are always secret.</p>{% endif %}
+{% if not rule.is_quorum and not rule.denominator %}<p class="warn">The bylaws do not say what this count is out of. Pick one below. Votes cast leaves out abstentions. Members present counts an abstention like a no.</p>{% endif %}
+{% if quorum_rules %}
+<form method="post">{% csrf_token %}
+<p>Use a confirmed quorum rule for this vote:
+{% for q in quorum_rules %}<button type="submit" name="apply_quorum" value="{{ q.pk }}">{{ q.decision }} ({{ q.threshold_label }})</button> {% endfor %}</p>
+</form>
+{% endif %}
 <form method="post">{% csrf_token %}
 {{ form.as_p }}
 <button type="submit" name="confirm">Confirm rule</button>

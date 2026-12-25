@@ -6,10 +6,12 @@ Votes that follow an org's bylaws. An officer uploads the bylaws PDF, Cusane pro
 
 - `governance/counting.py`: threshold, quorum and denominator logic. Pure Python, no database.
 - `governance/models.py`: Organization, Member, BylawsDocument, Rule, Vote, VoterRecord, Ballot, SignInLink.
-- `governance/extraction.py`: PDF text with pypdf, then one Claude API call with a fixed JSON schema. Each rule keeps its quoted bylaw line, and the quote is checked against the PDF text.
+- `governance/pdftext.py`: PDF text in reading order. Two-column pages written row by row are rebuilt column by column; page-number lines are dropped.
+- `governance/extraction.py`: one streamed Claude API call with a fixed JSON schema. Each rule keeps its quoted bylaw line, and the quote is checked against the PDF text. Quorum rules come back as their own kind.
+- `governance/evaluation.py` and `manage.py evaluate_extraction`: compare extracted rules with a CSV of hand-extracted rules.
 - `governance/services.py`: saving rules, roster import, good standing, opening, voting and closing.
 - `governance/views.py` and `templates/`: officer screens and member phone screens.
-- `governance/tests/`: 52 tests. Counting logic, extraction with a fake client, the voting flow and page rendering.
+- `governance/tests/`: 88 tests. Counting logic, two-column PDFs, extraction against a response fixture in the API's own format, the evaluation, the voting flow and page rendering.
 
 ## Phase 1 choices from the Phase 0 bylaws review
 
@@ -17,11 +19,24 @@ Votes that follow an org's bylaws. An officer uploads the bylaws PDF, Cusane pro
 - **Officer marks good standing.** A roster alone cannot show GPA, attendance or dues, so an officer ticks who is in good standing. Only members both in good standing and marked present can vote.
 - **Officer picks the denominator.** Most bylaws never say what a threshold is out of. A rule cannot be confirmed until the officer picks votes cast, members present, or all members in good standing.
 
+## Check extraction against hand-extracted rules
+
+Put real bylaws and answers in `eval_data/`, which git ignores. The CSV uses the Phase 0 sheet columns: Decision, Who votes, Threshold, Counted out of, Other conditions, Section.
+
+```bash
+# Live run: one API call. Saves the answer for later replays.
+python manage.py evaluate_extraction --pdf eval_data/bylaws.pdf --expected eval_data/rules.csv --record eval_data/run.json
+# Replay a saved answer with no API call.
+python manage.py evaluate_extraction --pdf eval_data/bylaws.pdf --expected eval_data/rules.csv --replay eval_data/run.json
+```
+
+The report lists each hand-extracted rule as OK, CHECK (wrong threshold, wrong denominator or quote not found) or MISSING, then extra rules with no match.
+
 ## Privacy model
 
-`VoterRecord` (who voted) and `Ballot` (the choice) are separate tables with no link. `Ballot` has a random UUID key and no timestamp, so row order and time do not reveal who cast it. The public result page shows the count and the list of who voted, never choices.
+`VoterRecord` (who voted) and `Ballot` (the choice) are separate tables with no link. `Ballot` has a random UUID key and no timestamp. Databases still keep rows roughly in insertion order, so closing a vote rewrites every ballot in random order with new ids. The public result page shows the count and the list of who voted, never choices.
 
-Limit: whoever runs the server can still watch requests as they happen and could match a ballot to a voter in theory. Say this plainly to pilot orgs.
+Limit: while a vote is open, whoever runs the server can read the database or watch requests and could match a ballot to a voter. Say this plainly to pilot orgs.
 
 ## Run it locally
 
@@ -52,9 +67,9 @@ Then:
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 ```
 
-Extraction uses `claude-opus-5-6` by default, set by `CUSANE_EXTRACTION_MODEL`. That model needs 30-day data retention on the API account. Requests turn on server-side refusal fallbacks (`fallbacks: "default"`), so a request one model declines is retried on another instead of returning nothing.
+Extraction uses `claude-opus-5-6` at effort `high` by default, set by `CUSANE_EXTRACTION_MODEL` and `CUSANE_EXTRACTION_EFFORT`. That model needs 30-day data retention on the API account. Requests turn on server-side refusal fallbacks (`fallbacks: "default"`), so a request one model declines is retried on another instead of returning nothing.
 
-Tests never call the API.
+Tests never call the API. Extraction has not yet been run live against real bylaws.
 
 ## Run the tests
 

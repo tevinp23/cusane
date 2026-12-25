@@ -34,6 +34,13 @@ THRESHOLD_PRESETS = {
     "unanimous": (1, 1, AT_LEAST),
 }
 
+PRESET_LABELS = {
+    "majority": "Majority (more than half)",
+    "two_thirds": "Two-thirds (at least 2/3)",
+    "three_fourths": "Three-fourths (at least 3/4)",
+    "unanimous": "Unanimous",
+}
+
 # Quorum kinds.
 QUORUM_NONE = "none"
 QUORUM_FRACTION = "fraction"
