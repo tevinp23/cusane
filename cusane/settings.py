@@ -100,6 +100,7 @@ CUSANE_SIGNIN_LINK_MINUTES = int(os.environ.get("CUSANE_SIGNIN_LINK_MINUTES", "1
 
 # Model used for bylaw rule extraction.
 CUSANE_EXTRACTION_MODEL = os.environ.get("CUSANE_EXTRACTION_MODEL", "claude-opus-5-6")
+CUSANE_EXTRACTION_EFFORT = os.environ.get("CUSANE_EXTRACTION_EFFORT", "high")
 
 # Largest bylaws upload accepted, in bytes.
 CUSANE_MAX_BYLAWS_BYTES = 10 * 1024 * 1024

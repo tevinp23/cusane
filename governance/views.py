@@ -8,7 +8,7 @@ from django.utils.http import urlencode
 from django.views.decorators.http import require_POST
 
 from . import extraction, services
-from .forms import BallotForm, BylawsUploadForm, RosterUploadForm, RuleConfirmForm, SignInForm, VoteCreateForm
+from .forms import BallotForm, BylawsUploadForm, MemberAddForm, RosterUploadForm, RuleConfirmForm, SignInForm, VoteCreateForm
 from .models import BylawsDocument, Member, Organization, Rule, SignInLink, Vote
 
 MEMBER_SESSION_KEY = "cusane_member_id"
@@ -51,7 +51,8 @@ def org_detail(request, org_id):
         {
             "org": org,
             "bylaws": org.bylaws.order_by("-uploaded_at"),
-            "rules": org.rules.exclude(status=Rule.REJECTED).order_by("status", "decision"),
+            "rules": org.rules.exclude(status=Rule.REJECTED).filter(kind=Rule.VOTE).order_by("status", "decision"),
+            "quorum_rules": org.rules.exclude(status=Rule.REJECTED).filter(kind=Rule.QUORUM).order_by("status", "decision"),
             "votes": org.votes.order_by("-pk"),
             "member_count": org.members.count(),
             "standing_count": org.members.filter(good_standing=True).count(),
@@ -86,22 +87,34 @@ def bylaws_upload(request, org_id):
 def rule_confirm(request, org_id, rule_id):
     org = _officer_org(request, org_id)
     rule = get_object_or_404(Rule, pk=rule_id, organization=org)
+    quorum_rules = org.rules.filter(kind=Rule.QUORUM, status=Rule.CONFIRMED)
+    if request.method == "POST" and "reject" in request.POST:
+        rule.status = Rule.REJECTED
+        rule.save(update_fields=["status"])
+        messages.info(request, "Rule rejected.")
+        return redirect("org_detail", org_id=org.pk)
+    if request.method == "POST" and request.POST.get("apply_quorum", "").isdigit():
+        quorum_rule = get_object_or_404(Rule, pk=int(request.POST["apply_quorum"]), organization=org)
+        try:
+            services.apply_quorum_rule(rule, quorum_rule)
+            messages.success(request, f"Quorum set from {quorum_rule.decision}. Check the rule and confirm it.")
+        except services.VotingError as exc:
+            messages.error(request, str(exc))
+        return redirect("rule_confirm", org_id=org.pk, rule_id=rule.pk)
     form = RuleConfirmForm(request.POST or None, instance=rule)
-    if request.method == "POST":
-        if "reject" in request.POST:
-            rule.status = Rule.REJECTED
-            rule.save(update_fields=["status"])
-            messages.info(request, "Rule rejected.")
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        try:
+            services.confirm_rule(rule, request.user)
+            messages.success(request, "Rule confirmed.")
             return redirect("org_detail", org_id=org.pk)
-        if form.is_valid():
-            form.save()
-            try:
-                services.confirm_rule(rule, request.user)
-                messages.success(request, "Rule confirmed.")
-                return redirect("org_detail", org_id=org.pk)
-            except services.VotingError as exc:
-                messages.error(request, str(exc))
-    return render(request, "governance/rule_confirm.html", {"org": org, "rule": rule, "form": form})
+        except services.VotingError as exc:
+            messages.error(request, str(exc))
+    return render(
+        request,
+        "governance/rule_confirm.html",
+        {"org": org, "rule": rule, "form": form, "quorum_rules": [] if rule.is_quorum else quorum_rules},
+    )
 
 
 @login_required
@@ -122,12 +135,23 @@ def roster_upload(request, org_id):
 @login_required
 def member_standing(request, org_id):
     org = _officer_org(request, org_id)
-    if request.method == "POST":
+    add_form = MemberAddForm(request.POST if "add_member" in request.POST else None)
+    if request.method == "POST" and "add_member" in request.POST:
+        if add_form.is_valid():
+            email = add_form.cleaned_data["email"].strip().lower()
+            _, created = Member.objects.get_or_create(
+                organization=org, email=email, defaults={"name": add_form.cleaned_data["name"].strip()}
+            )
+            messages.success(request, "Member added." if created else "That email is already on the roster.")
+            return redirect("member_standing", org_id=org.pk)
+    elif request.method == "POST":
         ids = {int(i) for i in request.POST.getlist("good_standing") if i.isdigit()}
         services.set_good_standing(org, ids, request.user)
         messages.success(request, "Good standing saved.")
         return redirect("org_detail", org_id=org.pk)
-    return render(request, "governance/member_standing.html", {"org": org, "members": org.members.all()})
+    return render(
+        request, "governance/member_standing.html", {"org": org, "members": org.members.all(), "add_form": add_form}
+    )
 
 
 @login_required
@@ -166,7 +190,13 @@ def vote_manage(request, org_id, vote_id):
     return render(
         request,
         "governance/vote_manage.html",
-        {"org": org, "vote": vote, "voted": vote.voter_records.count(), "present": vote.present_members.count(), "vote_url": vote_url},
+        {
+            "org": org,
+            "vote": vote,
+            "voted": vote.voter_records.count(),
+            "present": vote.present_members.count(),
+            "vote_url": vote_url,
+        },
     )
 
 
@@ -243,4 +273,8 @@ def vote_result(request, vote_id):
     """Public record: the count, the rule applied and who voted. Never how anyone voted."""
     vote = get_object_or_404(Vote, pk=vote_id)
     voters = vote.voter_records.select_related("member").order_by("member__name")
-    return render(request, "governance/vote_result.html", {"vote": vote, "voters": voters})
+    return render(
+        request,
+        "governance/vote_result.html",
+        {"vote": vote, "voters": voters, "minutes": services.minutes_text(vote)},
+    )

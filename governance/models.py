@@ -68,6 +68,10 @@ class BylawsDocument(models.Model):
 class Rule(models.Model):
     """A vote rule. Proposed by extraction, then confirmed or edited by an officer."""
 
+    VOTE = "vote"
+    QUORUM = "quorum"
+    KIND_CHOICES = [(VOTE, "Vote rule"), (QUORUM, "Quorum rule")]
+
     PROPOSED = "proposed"
     CONFIRMED = "confirmed"
     REJECTED = "rejected"
@@ -75,9 +79,12 @@ class Rule(models.Model):
 
     organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="rules")
     bylaws = models.ForeignKey(BylawsDocument, null=True, blank=True, on_delete=models.SET_NULL, related_name="rules")
+    kind = models.CharField(max_length=20, choices=KIND_CHOICES, default=VOTE)
     decision = models.CharField(max_length=300)
     who_votes = models.CharField(max_length=300, blank=True)
     section = models.CharField(max_length=100, blank=True)
+    conditions = models.CharField(max_length=500, blank=True)
+    secret_ballot_required = models.BooleanField(default=False)
 
     # Exact bylaw text the rule came from, shown to the officer next to the rule.
     quoted_text = models.TextField(blank=True)
@@ -124,6 +131,17 @@ class Rule(models.Model):
     @property
     def is_confirmed(self) -> bool:
         return self.status == self.CONFIRMED
+
+    @property
+    def is_quorum(self) -> bool:
+        return self.kind == self.QUORUM
+
+    def threshold_label(self) -> str:
+        for name, preset in counting.THRESHOLD_PRESETS.items():
+            if preset == (self.threshold_numerator, self.threshold_denominator, self.threshold_comparison):
+                return counting.PRESET_LABELS[name]
+        comparison = dict(counting.COMPARISON_CHOICES)[self.threshold_comparison].lower()
+        return f"{comparison} {self.threshold_numerator}/{self.threshold_denominator}"
 
 
 class Vote(models.Model):

@@ -1,0 +1,23 @@
+{
+  "id": "msg_fixture_0001",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-6",
+  "content": [
+    {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "fixture-signature"
+    },
+    {
+      "type": "text",
+      "text": "{\"rules\": [{\"kind\": \"quorum\", \"decision\": \"Chapter quorum\", \"who_votes\": \"Chapter\", \"threshold\": \"majority\", \"threshold_as_written\": \"A simple majority\", \"counted_out_of\": \"all_eligible\", \"counted_out_of_as_written\": \"of the members of the chapter\", \"conditions\": \"\", \"secret_ballot\": false, \"section\": \"Article IV, Section 2\", \"quoted_text\": \"A simple majority of the members of the chapter shall constitute a quorum.\"}, {\"kind\": \"vote\", \"decision\": \"Amend the constitution\", \"who_votes\": \"Chapter\", \"threshold\": \"three_fourths\", \"threshold_as_written\": \"three-fourths vote\", \"counted_out_of\": \"not_stated\", \"counted_out_of_as_written\": \"\", \"conditions\": \"Notice at the preceding meeting; text sent one week ahead\", \"secret_ballot\": false, \"section\": \"Article V, Section 1\", \"quoted_text\": \"These articles may be amended by a three-fourths vote of the chapter\"}, {\"kind\": \"vote\", \"decision\": \"Withdraw a membership offer\", \"who_votes\": \"Chapter\", \"threshold\": \"two_thirds\", \"threshold_as_written\": \"two-thirds affirmative vote\", \"counted_out_of\": \"votes_cast\", \"counted_out_of_as_written\": \"of those members present and voting\", \"conditions\": \"\", \"secret_ballot\": false, \"section\": \"§1-2.3\", \"quoted_text\": \"A membership offer may be withdrawn upon a two-thirds affirmative vote of those members present and voting.\"}, {\"kind\": \"vote\", \"decision\": \"Elect an officer\", \"who_votes\": \"Members in good standing\", \"threshold\": \"majority\", \"threshold_as_written\": \"majority\", \"counted_out_of\": \"votes_cast\", \"counted_out_of_as_written\": \"of the votes cast\", \"conditions\": \"Revote until one candidate has a majority\", \"secret_ballot\": true, \"section\": \"§2-1.4\", \"quoted_text\": \"A candidate must receive a majority of the votes cast to be elected.\"}, {\"kind\": \"vote\", \"decision\": \"Remove a committee chairman\", \"who_votes\": \"Chapter\", \"threshold\": \"majority\", \"threshold_as_written\": \"majority vote\", \"counted_out_of\": \"not_stated\", \"counted_out_of_as_written\": \"\", \"conditions\": \"\", \"secret_ballot\": false, \"section\": \"§3-2.1\", \"quoted_text\": \"a) By a majority vote of the chapter; b) By a two-thirds vote of the Executive Council;\"}, {\"kind\": \"vote\", \"decision\": \"Remove a committee chairman\", \"who_votes\": \"Executive Council\", \"threshold\": \"two_thirds\", \"threshold_as_written\": \"two-thirds vote\", \"counted_out_of\": \"not_stated\", \"counted_out_of_as_written\": \"\", \"conditions\": \"\", \"secret_ballot\": false, \"section\": \"§3-2.1\", \"quoted_text\": \"a) By a majority vote of the chapter; b) By a two-thirds vote of the Executive Council;\"}, {\"kind\": \"vote\", \"decision\": \"Spend from the reserve fund\", \"who_votes\": \"Executive Council\", \"threshold\": \"two_thirds\", \"threshold_as_written\": \"two-thirds\", \"counted_out_of\": \"all_eligible\", \"counted_out_of_as_written\": \"of the Executive Council vote in favor\", \"conditions\": \"\", \"secret_ballot\": false, \"section\": \"§4-1.2\", \"quoted_text\": \"two-thirds of the Executive Council vote in favor of the spending.\"}, {\"kind\": \"vote\", \"decision\": \"Hold a social event\", \"who_votes\": \"Chapter\", \"threshold\": \"majority\", \"threshold_as_written\": \"majority\", \"counted_out_of\": \"not_stated\", \"counted_out_of_as_written\": \"\", \"conditions\": \"\", \"secret_ballot\": false, \"section\": \"§5-1.1\", \"quoted_text\": \"Social events are approved by a majority of the officers present.\"}]}"
+    }
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 1200,
+    "output_tokens": 900
+  }
+}
