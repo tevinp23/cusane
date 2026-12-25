@@ -1,0 +1,7 @@
+{% extends "governance/base.html" %}
+{% block content %}
+<h1>Vote</h1>
+<p>{{ vote.motion }}</p>
+<form method="post" class="choice">{% csrf_token %}{{ form.choice }}<button type="submit">Cast vote</button></form>
+<p>Your name goes on the list of who voted. Your choice is stored apart from your name.</p>
+{% endblock %}

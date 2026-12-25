@@ -1,0 +1,13 @@
+{% extends "governance/base.html" %}
+{% block content %}
+<h1>Confirm vote rule</h1>
+<p>From the bylaws{% if rule.section %}, {{ rule.section }}{% endif %}:</p>
+<blockquote>{{ rule.quoted_text|default:"No quote." }}</blockquote>
+{% if not rule.quote_found_in_bylaws %}<p class="warn">This quote was not found word for word in the PDF text. Check it against the bylaws before confirming.</p>{% endif %}
+<p>Threshold as written: {{ rule.threshold_as_written|default:"not stated" }}. Counted out of, as written: {{ rule.denominator_as_written|default:"not stated" }}.</p>
+<form method="post">{% csrf_token %}
+{{ form.as_p }}
+<button type="submit" name="confirm">Confirm rule</button>
+<button type="submit" name="reject" formnovalidate>Reject</button>
+</form>
+{% endblock %}

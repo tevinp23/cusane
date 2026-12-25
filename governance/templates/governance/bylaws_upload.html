@@ -1,0 +1,6 @@
+{% extends "governance/base.html" %}
+{% block content %}
+<h1>Upload bylaws</h1>
+<p>Cusane reads the PDF and proposes vote rules. Nothing is used until an officer confirms it.</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button type="submit">Upload and read</button></form>
+{% endblock %}

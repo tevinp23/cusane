@@ -1,0 +1,6 @@
+{% extends "governance/base.html" %}
+{% block content %}
+<h1>Upload roster</h1>
+<p>A CSV with a header row of name,email. New members start not in good standing.</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button type="submit">Upload</button></form>
+{% endblock %}

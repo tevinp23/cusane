@@ -1,0 +1,5 @@
+{% extends "governance/base.html" %}
+{% block content %}
+<h1>Vote recorded</h1>
+<p>Thanks. Your vote on "{{ vote.motion|truncatechars:80 }}" is in.</p>
+{% endblock %}

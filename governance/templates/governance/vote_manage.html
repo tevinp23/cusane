@@ -1,0 +1,10 @@
+{% extends "governance/base.html" %}
+{% block content %}
+<h1>Vote in progress</h1>
+<p><strong>Motion:</strong> {{ vote.motion }}</p>
+<p>Members open this link on their phones: <strong>{{ vote_url }}</strong></p>
+<p>{{ voted }} of {{ present }} members present have voted.</p>
+{% if vote.status == "open" %}
+<form method="post" action="{% url 'vote_close' org.pk vote.pk %}">{% csrf_token %}<button type="submit">Close vote and count</button></form>
+{% else %}<p><a href="{% url 'vote_result' vote.pk %}">See result</a></p>{% endif %}
+{% endblock %}

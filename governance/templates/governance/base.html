@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Cusane{% endblock %}</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 720px; margin: 0 auto; padding: 16px; line-height: 1.5; color: #1a1a1a; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #ddd; padding: 6px; text-align: left; vertical-align: top; }
+    blockquote { border-left: 3px solid #999; margin: 8px 0; padding: 4px 12px; color: #333; background: #f6f6f6; }
+    .warn { color: #a40000; }
+    .msg { padding: 8px; background: #f0f0f0; margin-bottom: 8px; }
+    button, input[type=submit] { font-size: 1rem; padding: 10px 16px; }
+    label { display: block; margin-top: 8px; }
+    .choice label { font-size: 1.2rem; padding: 8px 0; }
+  </style>
+</head>
+<body>
+  <nav><a href="{% url 'home' %}">Cusane</a>{% if user.is_authenticated %} · <a href="{% url 'officer_dashboard' %}">Officer</a>{% endif %}</nav>
+  {% for message in messages %}<div class="msg">{{ message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,5 @@
+{% extends "governance/base.html" %}
+{% block content %}
+<h1>Your orgs</h1>
+<ul>{% for org in orgs %}<li><a href="{% url 'org_detail' org.pk %}">{{ org.name }}</a></li>{% empty %}<li>No orgs yet. Add one in the admin and list yourself as an officer.</li>{% endfor %}</ul>
+{% endblock %}

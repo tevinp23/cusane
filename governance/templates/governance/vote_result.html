@@ -1,0 +1,21 @@
+{% extends "governance/base.html" %}
+{% block content %}
+<h1>{% if vote.status == "closed" %}{% if vote.result_passed %}Passed{% else %}Did not pass{% endif %}{% else %}Vote not closed yet{% endif %}</h1>
+<p><strong>Motion:</strong> {{ vote.motion }}</p>
+{% if vote.status == "closed" %}
+<table>
+<tr><td>Yes</td><td>{{ vote.result_yes }}</td></tr>
+<tr><td>No</td><td>{{ vote.result_no }}</td></tr>
+<tr><td>Abstain</td><td>{{ vote.result_abstain }}</td></tr>
+<tr><td>Present and eligible</td><td>{{ vote.result_present }}</td></tr>
+<tr><td>In good standing</td><td>{{ vote.result_eligible }}</td></tr>
+<tr><td>Counted out of</td><td>{{ vote.result_denominator_label }} ({{ vote.result_denominator_value }})</td></tr>
+<tr><td>Yes votes needed</td><td>{{ vote.result_yes_needed }}</td></tr>
+<tr><td>Quorum met</td><td>{{ vote.result_quorum_met|yesno:"Yes,No" }}</td></tr>
+</table>
+<p>{{ vote.result_reason }}</p>
+<p>Rule: {{ vote.rule.decision }}{% if vote.rule.section %} ({{ vote.rule.section }}){% endif %}</p>
+{% endif %}
+<h2>Who voted</h2>
+<ul>{% for r in voters %}<li>{{ r.member.name }}</li>{% empty %}<li>No one yet.</li>{% endfor %}</ul>
+{% endblock %}

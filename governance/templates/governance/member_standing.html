@@ -1,0 +1,9 @@
+{% extends "governance/base.html" %}
+{% block content %}
+<h1>Good standing</h1>
+<p>Tick each member in good standing under the bylaws (GPA, attendance, dues). Only these members can vote.</p>
+<form method="post">{% csrf_token %}
+<table>{% for m in members %}<tr><td><label><input type="checkbox" name="good_standing" value="{{ m.pk }}"{% if m.good_standing %} checked{% endif %}> {{ m.name }}</label></td><td>{{ m.email }}</td></tr>{% endfor %}</table>
+<button type="submit">Save</button>
+</form>
+{% endblock %}

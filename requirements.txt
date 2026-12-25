@@ -1,0 +1,5 @@
+Django>=5.2,<6
+anthropic>=2.25
+pypdf>=5
+# Only needed when POSTGRES_DB is set.
+psycopg[binary]>=3.2

@@ -1,0 +1,20 @@
+{% extends "governance/base.html" %}
+{% block content %}
+<h1>{{ org.name }}</h1>
+<h2>Roster</h2>
+<p>{{ member_count }} members, {{ standing_count }} in good standing.
+<a href="{% url 'roster_upload' org.pk %}">Upload roster</a> · <a href="{% url 'member_standing' org.pk %}">Mark good standing</a></p>
+<h2>Bylaws</h2>
+<p><a href="{% url 'bylaws_upload' org.pk %}">Upload bylaws PDF</a></p>
+<ul>{% for doc in bylaws %}<li>{{ doc.title }} ({{ doc.uploaded_at|date:"M j, Y" }}){% if doc.extraction_error %} <span class="warn">Extraction failed: {{ doc.extraction_error }}</span>{% endif %}</li>{% endfor %}</ul>
+<h2>Vote rules</h2>
+<table>
+<tr><th>Decision</th><th>Status</th><th>Counted out of</th></tr>
+{% for rule in rules %}
+<tr><td><a href="{% url 'rule_confirm' org.pk rule.pk %}">{{ rule.decision }}</a></td><td>{{ rule.get_status_display }}</td><td>{% if rule.denominator %}{{ rule.get_denominator_display }}{% else %}<span class="warn">Not picked</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="3">No rules yet.</td></tr>{% endfor %}
+</table>
+<h2>Votes</h2>
+<p><a href="{% url 'vote_create' org.pk %}">New vote</a></p>
+<ul>{% for vote in votes %}<li>{% if vote.status == "draft" %}<a href="{% url 'vote_open' org.pk vote.pk %}">{% elif vote.status == "open" %}<a href="{% url 'vote_manage' org.pk vote.pk %}">{% else %}<a href="{% url 'vote_result' vote.pk %}">{% endif %}{{ vote.motion|truncatechars:80 }}</a> ({{ vote.get_status_display }})</li>{% endfor %}</ul>
+{% endblock %}

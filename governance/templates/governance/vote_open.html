@@ -1,0 +1,11 @@
+{% extends "governance/base.html" %}
+{% block content %}
+<h1>Open the vote</h1>
+<p><strong>Motion:</strong> {{ vote.motion }}</p>
+<p><strong>Rule:</strong> {{ vote.rule.decision }}, counted out of {{ vote.rule.get_denominator_display|lower }}.</p>
+<p>Tick who is in the room. Only members in good standing are listed.</p>
+<form method="post">{% csrf_token %}
+<table>{% for m in eligible %}<tr><td><label><input type="checkbox" name="present" value="{{ m.pk }}"> {{ m.name }}</label></td></tr>{% empty %}<tr><td class="warn">No members in good standing.</td></tr>{% endfor %}</table>
+<button type="submit">Open vote</button>
+</form>
+{% endblock %}

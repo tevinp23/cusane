@@ -1,0 +1,6 @@
+{% extends "governance/base.html" %}
+{% block content %}
+<h1>New vote</h1>
+<p>Pick a confirmed rule and write the motion.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Next</button></form>
+{% endblock %}

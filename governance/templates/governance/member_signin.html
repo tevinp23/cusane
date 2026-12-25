@@ -1,0 +1,8 @@
+{% extends "governance/base.html" %}
+{% block content %}
+<h1>Member sign-in</h1>
+{% if sent %}<p>If that email is on a roster, a sign-in link is on its way. Check your inbox.</p>
+{% else %}
+<form method="post">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button type="submit">Email me a link</button></form>
+{% endif %}
+{% endblock %}
